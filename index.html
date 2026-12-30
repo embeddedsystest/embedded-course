@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مذاكرة Embedded</title>
+<meta name="claude:search" content="خطة مذاكرة Embedded Systems بالعربي على مستويين، كل مستوى 12 أسبوع، وبتاريخ بداية تختاره. تعلّم على جلسات كل أسبوع، وتشوف المواعيد والمصادر، وكل أسبوع رِجل في شريحة متحكم بتنوّر لما يخلص. Study planner and progress tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#edf0f2;--sheet:#fff;--ink:#15232f;--mute:#566673;--line:#cfd6dc;--blue:#1c5a96;--led:#e8a317;--chip:#222b33;--pin:#a9b3bb}
+@media(prefers-color-scheme:dark){:root{--bg:#10171d;--sheet:#19222a;--ink:#e8edf1;--mute:#9aaab6;--line:#31404b;--blue:#79b4ee;--chip:#2c3741;--pin:#66747f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.05rem;margin:0}p{margin:4px 0}
+a{color:var(--blue)}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header p{color:var(--mute)}
+.board{direction:ltr;display:grid;grid-template-columns:1fr minmax(120px,170px) 1fr;margin:18px 0 6px}
+.side{display:flex;flex-direction:column;justify-content:space-around;padding:8px 0;gap:4px}
+.pin{display:flex;align-items:center;gap:0;border:0;background:none;padding:0;cursor:pointer;height:34px}
+.pin b{width:34px;height:26px;display:grid;place-items:center;border-radius:4px;border:2px solid var(--pin);background:var(--sheet);font-size:.85rem}
+.pin i{flex:1;height:8px;background:var(--pin)}
+.right .pin{flex-direction:row-reverse}
+.pin.done b,.pin.done i{background:var(--led);border-color:var(--led);color:#15232f}
+.pin.sel b{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue)}
+.chip{background:var(--chip);color:#fff;border-radius:8px;position:relative;display:grid;place-content:center;text-align:center;padding:12px;direction:rtl}
+.chip:before{content:"";position:absolute;top:-1px;left:calc(50% - 14px);width:28px;height:14px;border-radius:0 0 14px 14px;background:var(--bg)}
+.chip strong{font-size:2.1rem;line-height:1.2}.chip span{font-size:.85rem;color:#c5d0d8}
+</style>
+<style>.set{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.set label{flex:1;min-width:140px;font-size:.85rem;color:var(--mute)}.set input,.set select{display:block;width:100%;margin-top:2px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);color:var(--ink);font:inherit}</style>
+<header><h1>مذاكرة Embedded Systems</h1><p id="status"></p>
+<div class="set"><label>تاريخ البداية<input type="date" id="start"></label><label>ميعاد الجلسة<input type="time" id="time" value="20:00"></label><label>المستوى<select id="lvl"><option value="0">1: من الصفر للمتوسط</option><option value="1">2: متقدم</option></select></label></div></header>
+<div class="board"><div class="side" id="pl"></div><div class="chip"><strong id="pct" dir="ltr">0%</strong><span id="count">0 من 60 جلسة</span></div><div class="side right" id="pr"></div></div>
+<style>
+nav{display:flex;border-bottom:2px solid var(--line);margin:18px 0 16px;position:sticky;top:0;background:var(--bg);z-index:2}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px;cursor:pointer;color:var(--mute);font-weight:500}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue);font-weight:700}
+</style>
+<nav role="tablist"><button role="tab" data-t="week">الأسبوع</button><button role="tab" data-t="plan">الخطة كلها</button><button role="tab" data-t="proj">المشاريع</button><button role="tab" data-t="test">الاختبارات</button><button role="tab" data-t="src">المصادر</button></nav>
+<style>
+.head{display:flex;gap:8px;align-items:center}.head div{flex:1;text-align:center}.head button{border:1px solid var(--line);background:var(--sheet);border-radius:6px;padding:6px 12px;cursor:pointer}
+.head button:disabled{opacity:.35}
+.proj{border-inline-start:4px solid var(--led);padding:4px 12px;margin:14px 0}
+ul{list-style:none;padding:0;margin:0}
+.ses{background:var(--sheet);border:1px solid var(--line);border-radius:8px}
+.ses li+li{border-top:1px solid var(--line)}
+.ses label{display:flex;gap:12px;padding:12px;cursor:pointer;align-items:flex-start}
+.ses input{width:22px;height:22px;margin-top:3px;accent-color:var(--blue);flex:none}
+.ses small{display:block;color:var(--mute)}
+.ses input:checked+span{color:var(--mute);text-decoration:line-through}
+.all button{display:flex;width:100%;gap:12px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;cursor:pointer}
+.all b{width:2ch}.all span{flex:1}.all small{display:block;color:var(--mute)}
+.src li{padding:12px 0;border-bottom:1px solid var(--line)}.src small{display:block;color:var(--mute)}
+.note{color:var(--mute);font-size:.88rem;margin-top:16px}
+</style>
+<style>nav button{font-size:.85rem;padding:10px 2px}
+.go{display:flex;gap:8px;margin:14px 0}.go button,.btn{flex:1;background:var(--sheet);border:1px solid var(--blue);color:var(--blue);border-radius:8px;padding:10px;font-weight:700;cursor:pointer}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}.card.hit{border:2px solid var(--blue)}.card ol{margin:6px 0;padding-inline-start:22px}.card small{color:var(--mute)}.card label{display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer}.card input{accent-color:var(--blue);width:18px;height:18px}.card .btn{width:100%;margin-top:6px}
+fieldset{border:1px solid var(--line);background:var(--sheet);border-radius:8px;margin:12px 0;padding:8px 12px}legend{font-weight:700}.ok{color:#1f8a4c}.bad{color:#c0392b}</style>
+<section id="view"></section>
+</main>
+<script>
+const D=[["وصّل LED بمقاومة 220Ω على pin|خليه ينوّر|خليه يرمش كل ثانية", [["1010 في النظام الثنائي يساوي كام؟", "10", "12", "8"], ["قانون أوم هو", "V = I × R", "V = I / R", "R = V × I"], ["ليه بنحط مقاومة مع الـ LED؟", "عشان تحدد التيار", "عشان تزود الإضاءة", "عشان تزود الجهد"]]], ["خد رقمين وعملية من المستخدم|نفّذ + − × ÷|امنع القسمة على صفر", [["ناتج 7 / 2 بين integers", "3", "3.5", "4"], ["أنهي loop بتتنفذ مرة على الأقل؟", "do while", "while", "for"], ["معنى == في C", "مقارنة", "تخصيص قيمة", "عكس القيمة"]]], ["خزّن أسماء ودرجات في array من struct|احسب المتوسط|اطبع أعلى درجة في function", [["أول index في array", "0", "1", "-1"], ["int a[5] آخر عنصر فيها", "a[4]", "a[5]", "a[3]"], ["struct بتعمل إيه؟", "تجمع أنواع مختلفة تحت اسم واحد", "تكرر الكود", "تحجز interrupt"]]], ["اكتب set و clear و toggle و read لأي bit|جربهم على قيمة 8 bit|اطبع الناتج binary", [["إزاي تعمل set للـ bit رقم n؟", "x |= (1\u003c\u003cn)", "x &= (1\u003c\u003cn)", "x ^= ~(1\u003c\u003cn)"], ["volatile معناها", "القيمة ممكن تتغير من بره الكود", "القيمة ثابتة", "المتغير في الـ flash"], ["pointer بيخزّن", "عنوان", "قيمة float بس", "اسم function بس"]]], ["3 LEDs وزرار مشاة|دورة أحمر وأصفر وأخضر|الزرار يطلب عبور بدون ما يلخبط الدورة", [["في AVR أنهي register بيحدد اتجاه الـ pin؟", "DDRx", "PORTx", "PINx"], ["تقرا حالة الـ pin من", "PINx", "DDRx", "TCCRx"], ["الـ pull-up بيخلي الـ pin وهو مش مضغوط", "HIGH", "LOW", "floating"]]], ["اعرض رسالة على الـ LCD|اقرا الـ keypad|افتح القفل بالباسورد الصح واقفل بعد 3 غلطات", [["الـ keypad المصفوفة 4×4 محتاجة كام pin؟", "8", "16", "4"], ["debouncing بيحل مشكلة", "ارتعاش تلامس الزرار", "بطء الـ LCD", "ضعف الجهد"], ["LCD 16x2 يعني", "سطرين في كل سطر 16 حرف", "16 سطر", "32 pin"]]], ["اعمل PWM بـ timer|زرارين يزودوا ويقللوا الإضاءة|استخدم interrupt مش delay", [["الـ ISR المفروض تكون", "قصيرة وسريعة", "فيها delay طويل", "بترجّع قيمة"], ["PWM duty cycle 25% معناها", "HIGH ربع الوقت", "HIGH تلت أرباع الوقت", "التردد 25Hz"], ["أمر تفعيل الـ global interrupts في AVR", "sei()", "cli()", "reti()"]]], ["اقرا حساس حرارة analog|حوّل القراءة لدرجة|اعرضها على LCD وشغّل إنذار فوق حد معين", [["ADC دقته 10 bit أقصى قراءة", "1023", "255", "1024"], ["مع Vref = 5V الخطوة حوالي", "4.9 mV", "19.5 mV", "1 mV"], ["الـ ADC بيحوّل", "analog لـ digital", "digital لـ analog", "DC لـ AC"]]], ["ابعت القراءة على UART كل ثانية|استقبل أمر من الكمبيوتر|رد عليه", [["UART محتاج الطرفين متفقين على", "baud rate", "clock مشترك", "address"], ["كام سلك إشارة في I2C؟", "2", "4", "1"], ["في SPI اختيار الـ slave بيتم بـ", "خط SS", "address", "baud rate"]]], ["اجمع ADC و LCD و UART في جهاز واحد|قسّم الكود drivers|اكتب README", [["أول حاجة تدوّر فيها على وظيفة register", "الـ datasheet", "الـ makefile", "الـ linker"], ["breakpoint بيعمل إيه؟", "يوقف التنفيذ عند سطر", "يمسح الذاكرة", "يسرّع الكود"], ["ملف .h غالبًا فيه", "declarations", "الـ hex", "الـ bootloader"]]], ["task للحساس و task للعرض و task للـ UART|انقل البيانات بـ queue|احمي الموارد المشتركة بـ mutex", [["semaphore بيستخدم في", "التزامن بين الـ tasks", "زيادة الـ RAM", "تحويل analog"], ["الـ task اللي مستنية delay بتكون", "blocked", "running", "deleted"], ["priority inversion بيقللها", "mutex بـ priority inheritance", "delay أطول", "تكبير الـ stack"]]], ["اختار فكرة فيها حساس وخرج واتصال|ارسم block diagram|ارفعه على GitHub بصور", [["Cortex-M معالج", "32 bit", "8 bit", "64 bit"], ["NVIC مسؤول عن", "الـ interrupts", "الـ ADC", "الـ clock"], ["قبل ما تستخدم peripheral في STM32 لازم", "تفعّل الـ clock بتاعه", "تعمل reset للشريحة", "تمسح الـ flash"]]], ["فعّل clock البورت من RCC|اظبط الـ pin من الـ registers|غيّر سرعة الـ system clock ولاحظ الـ blink", [["memory-mapped I/O يعني", "الـ registers ليها عناوين في الذاكرة", "الكود في ملف", "مفيش registers"], ["PLL بيستخدم في", "رفع تردد الـ clock", "قياس الجهد", "تخزين البيانات"], ["دقة التوقيت أحسن مع", "external crystal", "internal RC", "مقاومة pull-up"]]], ["اكتب vector table و Reset_Handler|انسخ .data وصفّر .bss|اكتب linker script بسيط", [["أول قيمة في الـ vector table في Cortex-M", "الـ initial stack pointer", "عنوان main", "رقم الإصدار"], ["المتغيرات الـ global غير المبدوءة في", "bss", "text", "rodata"], ["linker script بيحدد", "أماكن الأقسام في الذاكرة", "سرعة الـ UART", "أسماء الـ tasks"]]], ["عد النبضات بـ external interrupt|احمي المتغير المشترك|اختبر بنبضات سريعة", [["race condition تحصل لما", "context أكتر من واحد يعدّل نفس البيانات", "الكود بطيء", "الـ flash تتملي"], ["في NVIC رقم الأولوية الأقل معناه", "أولوية أعلى", "أولوية أقل", "interrupt مقفول"], ["critical section الأفضل تكون", "قصيرة", "طويلة", "فيها delay"]]], ["استقبل UART بالـ DMA circular|استخدم idle line أو half transfer|اثبت إن مفيش بيانات بتضيع", [["DMA فايدتها", "تنقل البيانات من غير ما الـ CPU ينقلها", "تزود الـ RAM", "تولّد PWM"], ["circular mode معناها", "يرجع لأول الـ buffer تلقائي", "ينقل مرة واحدة", "يمسح الـ buffer"], ["half-transfer interrupt بيديك فرصة", "تعالج نص الـ buffer والنص التاني بيتملي", "توقف الـ clock", "تعمل reset"]]], ["4 tasks بأولويات مدروسة|راقب stack high water mark|فعّل stack overflow hook", [["من ISR تبعت لـ queue بـ", "xQueueSendFromISR", "xQueueSend", "vTaskDelay"], ["vTaskDelayUntil مناسبة لـ", "التنفيذ الدوري بميعاد ثابت", "انتظار interrupt", "حذف task"], ["deadlock يعني", "كل task مستنية مورد عند التانية", "task سريعة جدًا", "ذاكرة فاضية"]]], ["ارسم الـ states للغسالة|حوّلها enum و switch أو جدول|مفيش أي delay blocking", [["state machine الانتقال فيها بيحصل بسبب", "event", "اسم الملف", "حجم الـ RAM"], ["مشكلة الـ blocking delay", "النظام ما بيستجيبش وقتها", "بتستهلك flash", "بتغير الـ baud rate"], ["enum بيفيد في", "تسمية الـ states", "تسريع الـ clock", "حجز DMA"]]], ["حوّل إشارة المرور لـ active object|كل object ليه queue|التواصل بالـ events بس", [["الـ active object عنده", "thread و event queue خاصين بيه", "متغيرات global مشتركة", "ISR لكل method"], ["التواصل بين الـ active objects", "events غير متزامنة", "shared memory من غير حماية", "busy wait"], ["معالجة الـ event المفروض", "تخلص من غير blocking", "تستنى delay", "تستنى semaphore طويل"]]], ["وصّل عقدتين بـ transceivers|ابعت واستقبل frames|اعمل filtering بالـ ID", [["الـ CAN bus بيستخدم", "differential pair", "سلك واحد للـ clock", "4 خطوط SPI"], ["في arbitration الـ ID الأقل", "أولويته أعلى", "أولويته أقل", "بيترفض"], ["مقاومة termination في CAN عالي السرعة عند كل طرف", "120Ω", "1kΩ", "10Ω"]]], ["قسّم الـ flash لـ bootloader و application|استقبل firmware على UART|تحقق بـ CRC قبل القفز", [["قبل القفز للـ application في Cortex-M بتظبط", "الـ MSP و VTOR", "الـ ADC", "الـ PWM"], ["CRC بيستخدم في", "اكتشاف تلف البيانات", "التشفير", "زيادة السرعة"], ["لو التحديث فشل في النص المفروض", "الـ bootloader يفضل شغال", "الجهاز يتمسح كله", "يقفز للكود الناقص"]]], ["افصل منطق الـ driver عن الهاردوير|اكتب unit tests تتشغل على الكمبيوتر|ضيف assertions", [["mock بيستخدم عشان", "تحاكي الهاردوير في الاختبار", "تزود الـ flash", "تقيس الجهد"], ["assertion بتكتشف", "افتراض غلط في الكود", "ضعف البطارية", "طول السلك"], ["watchdog بيعمل إيه؟", "reset لو البرنامج علّق", "يشفّر الكود", "يقيس الحرارة"]]], ["اعمل branch لكل feature|شغّل static analysis|صلّح مخالفات MISRA أو وثّق سببها", [["MISRA C هي", "قواعد لكتابة C آمنة", "compiler", "نوع microcontroller"], ["أمر Git لعمل branch جديد والانتقال له", "git switch -c", "git push -f", "git reset --hard"], ["static analysis يعني", "فحص الكود من غير تشغيله", "تشغيل الكود على البورد", "قياس التيار"]]], ["اكتب متطلبات الجهاز|صمم architecture بطبقات|RTOS وbootloader وtests|README وفيديو تشغيل", [["الـ HAL layer فايدتها", "تفصل التطبيق عن الهاردوير", "تسرّع الـ clock", "تلغي الـ interrupts"], ["قبل ما تكتب كود المشروع ابدأ بـ", "المتطلبات والتصميم", "الطباعة", "الـ bootloader"], ["أفضل دليل لشغلك قدام شركة", "repo نظيف بتوثيق", "صورة كود", "ملف zip من غير شرح"]]]];
+const U={amr:["Introduction to C – Amr Ali (عربي)","https://www.youtube.com/playlist?list=PLoUXv0yUQc1346jgxT4zKvxJsIQQGPBEE","لغة C"],
+avr:["Embedded C Programming, ATMEL AVR (عربي)","https://www.youtube.com/playlist?list=PLJzTGn9q7uHeEz7ZUARUgJCIoL1tB1pAk","برمجة الـ AVR"],
+book:["كتاب AVR ببساطة (عربي)","http://www.mediafire.com/file/mcd4k2r67j1r1nm/Simply_AVR.zip","مرجع من GPIO لحد RTOS"],
+rtos:["Embedded RTOS – Ahmed Elserafy (عربي)","https://www.youtube.com/playlist?list=PL6XhtJWb6Qa8WCBqlQbp8VQ6OblW3DvCo","11 فيديو عن RTOS"],
+samek:["Modern Embedded Systems Programming – Miro Samek (English)","https://www.state-machine.com/video-course","على ARM Cortex-M"],
+ptr:["Pointers (English)","https://www.youtube.com/playlist?list=PL2_aWCzGMAwLZp6LMUKI3cc7pgGsasm2_","الـ pointers"],
+deep:["STM32 Tutorials – DeepBlue (English)","https://deepbluembedded.com/stm32-arm-programming-tutorials/","شرح مكتوب من المبتدئ للمتقدم"],
+ctl:["ControllersTech (English)","https://controllerstech.com/","دروس STM32 بالكود"],
+fast:["Mastering RTOS – FastBit، Udemy (مدفوع)","https://www.udemy.com/course/mastering-rtos-hands-on-with-freertos-arduino-and-stm32fx/","FreeRTOS على STM32"],
+wok:["Wokwi – المحاكي","https://docs.wokwi.com","تجرب الكود من غير هاردوير"]};
+// title, project, sources
+const W=[["Embedded يعني إيه، إلكترونيات، binary و hex","LED منوّر على Wokwi",["book","wok"]],
+["C: variables, conditions, loops","آلة حاسبة",["amr"]],["C: functions, arrays, structs","سجل درجات",["amr"]],
+["Pointers, bit manipulation, volatile","set / clear / toggle لأي bit",["ptr","samek"]],["GPIO","إشارة مرور بزرار مشاة",["avr","book","wok"]],
+["LCD و Keypad","قفل بباسورد",["avr","book"]],["Interrupts, Timers, PWM","التحكم في إضاءة LED",["avr","samek"]],
+["ADC والحساسات","ترمومتر على LCD",["avr","book"]],["UART, SPI, I2C","إرسال قراءة الحساس للكمبيوتر",["avr","book"]],
+["مراجعة و debugging وقراءة datasheet","محطة قياس صغيرة",["book","wok"]],["RTOS: tasks, semaphores, queues","3 tasks شغالين مع بعض",["rtos","samek"]],
+["مقدمة ARM Cortex-M و STM32","مشروع تخرج من اختيارك على GitHub",["samek"]]];
+const W2=[["STM32 من غير مكتبات: registers و clock tree","blink على STM32 من الـ datasheet",["samek","deep"]],
+["Startup code و linker script","تكتب startup file بنفسك",["samek"]],["Interrupts متقدمة و NVIC و race conditions","عداد نبضات من غير ما يفوّت",["samek","deep"]],
+["DMA","UART بيستقبل بالـ DMA",["deep","ctl"]],["FreeRTOS بعمق","نظام بـ 4 tasks وقياس الـ stack",["fast","samek"]],
+["State machines و event-driven","غسالة بـ state machine",["samek"]],["Active objects","تعيد كتابة مشروع أسبوع 5 بيهم",["samek"]],
+["CAN و LIN","عقدتين بيتكلموا على CAN",["ctl","deep"]],["Bootloader وتحديث الـ firmware","تحديث عن طريق UART",["ctl","deep"]],
+["Testing و assertions و debugging","unit tests لـ driver بتاعك",["samek"]],["Git و MISRA C وتنظيم المشروع","مراجعة كودك على قواعد MISRA",["samek"]],
+["مشروع احترافي كامل","جهاز كامل بتوثيقه على GitHub",["deep","ctl"]]];
+const L=[W,W2];
+const S=[["السبت","درس جديد وتطبيق عليه"],["الأحد","درس جديد وتطبيق عليه"],["الاثنين","درس جديد وتمارين"],["الثلاثاء","قراءة من الكتاب وبداية مشروع الأسبوع"],["الأربعاء","مراجعة وتكملة المشروع وتجربته"]];
+const day=864e5,$=i=>document.getElementById(i);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let done=get("emb-done",{}),cfg=get("emb-cfg",{start:"2027-01-02",time:"20:00",lvl:0}),cur=0,tab="week";
+const base=()=>new Date(cfg.start+"T00:00:00");
+const at=(w,d)=>{const x=base();x.setDate(x.getDate()+(cfg.lvl*12+w)*7+d);return x};
+const dt=(w,d)=>at(w,d).toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"});
+const dn=(w,d)=>at(w,d).toLocaleDateString("ar-EG",{weekday:"long"});
+const key=(w,d)=>(cfg.lvl?"b":"")+w+"-"+d;
+function sync(){const diff=Math.round((new Date().setHours(0,0,0,0)-base())/day)-cfg.lvl*84;cur=Math.min(11,Math.max(0,Math.floor(diff/7)));
+$("start").value=cfg.start;$("time").value=cfg.time;$("lvl").value=cfg.lvl;
+const [h,m]=cfg.time.split(":").map(Number),f=t=>(Math.floor(t/60)%12||12)+":"+String(t%60).padStart(2,"0")+(t%1440<720?" ص":" م");
+$("status").textContent="5 جلسات في الأسبوع، من "+f(h*60+m)+" لـ "+f(h*60+m+90)}
+const wd=w=>S.filter((_,d)=>done[key(w,d)]).length;
+const link=k=>`<li><a href="${U[k][1]}" target="_blank" rel="noopener">${U[k][0]}</a><small>${U[k][2]}</small></li>`;
+const EMBED=true;
+const video=k=>{const id=(U[k][1].match(/list=([\w-]+)/)||[])[1]||(k=="samek"&&"PLPW8O6W-1chwyTzI3BHwBLbGQoPFxPAPM");return EMBED&&id?`<p>${U[k][0]}</p><iframe style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px" src="https://www.youtube.com/embed/videoseries?list=${id}" title="${U[k][0]}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`:""};
+const HOW=`<style>.how{margin-top:16px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.how+.how{margin-top:8px}.how summary{cursor:pointer;font-weight:700}.how pre{direction:ltr;text-align:left;overflow-x:auto;font-size:.85rem}</style>
+<details class="how"><summary>إزاي تنزّل الكتاب وتفتحه</summary><ol><li>دوس على رابط كتاب AVR ببساطة، وبعدين Download. الملف ZIP.</li><li>على الموبايل: افتحه من تطبيق الملفات واختار فك الضغط. على ويندوز: كليك يمين ثم Extract All.</li><li>افتح ملف الـ PDF. لو لقيت بداله برنامج (exe أو apk) امسحه وما تفتحوش.</li></ol></details>
+<details class="how"><summary>إزاي تشغّل أول كود على Wokwi</summary><ol><li>افتح wokwi.com واعمل مشروع Arduino Uno جديد. مش محتاج تنزّل حاجة.</li><li>امسح الكود الموجود، والصق ده، ودوس تشغيل. اللمبة اللي على البورد هتنوّر وتطفي.</li></ol><pre>#include &lt;avr/io.h&gt;
+#include &lt;util/delay.h&gt;
+void setup() {}
+void loop() {
+  DDRB |= (1 &lt;&lt; PB5);
+  PORTB ^= (1 &lt;&lt; PB5);
+  _delay_ms(500);
+}</pre></details>`;
+const G=()=>cfg.lvl*12+cur,esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+let scores=get("emb-quiz",{}),pd=get("emb-proj",{});
+const rank=[[0,"مبتدئ"],[4,"متوسط"],[12,"متقدم"],[19,"محترف"]];
+function projects(){return [...W,...W2].map((w,g)=>{const h=rank.find(x=>x[0]==g);return (h?`<h2 style="margin-top:16px">${h[1]}</h2>`:"")+`<article class="card ${g==G()?"hit":""}" id="p${g}"><h2>${g+1}. ${w[1]}</h2><small>المستوى ${g<12?1:2}، الأسبوع ${g%12+1}: ${w[0]}</small><ol>${D[g][0].split("|").map(x=>`<li>${x}</li>`).join("")}</ol><label><input type="checkbox" data-p="${g}" ${pd[g]?"checked":""}>خلصت المشروع</label><button class="btn" data-test="${g}">اختبار الأسبوع ده${g in scores?" (نتيجتك "+scores[g]+"/3)":""}</button></article>`}).join("")}
+function quiz(){const g=G();return `<h2>اختبار الأسبوع ${cur+1}، المستوى ${cfg.lvl+1}</h2><p>${L[cfg.lvl][cur][0]}</p><form id="quiz">${D[g][1].map((q,i)=>{const o=[1,2,3];for(let n=(g+i)%3;n--;)o.push(o.shift());return `<fieldset><legend>${esc(q[0])}</legend>${o.map(j=>`<label style="display:block;padding:6px 0"><input type="radio" name="q${i}" value="${j}" required> <bdi>${esc(q[j])}</bdi></label>`).join("")}<p id="a${i}"></p></fieldset>`}).join("")}<div class="go"><button type="submit">صحّح</button></div></form><p id="res" role="status">${g in scores?"آخر نتيجة: "+scores[g]+" من 3":""}</p><div class="go"><button data-go="week">ارجع للأسبوع</button><button data-go="proj">مشروع الأسبوع</button></div>`}
+function open_(t){tab=t;draw();const el=t=="proj"?$("p"+G()):$("view");el.style.scrollMarginTop="60px";el.scrollIntoView()}
+document.addEventListener("submit",e=>{e.preventDefault();const g=G(),f=new FormData(e.target);let n=0;D[g][1].forEach((q,i)=>{const ok=f.get("q"+i)=="1";n+=ok;const a=$("a"+i);a.className=ok?"ok":"bad";a.textContent=ok?"صح":"غلط، الصح: "+q[1]});scores[g]=n;put("emb-quiz",scores);$("res").textContent="نتيجتك "+n+" من 3"+(n<2?". راجع الأسبوع وجرب تاني.":"")});
+function pins(){const n=L[cfg.lvl].reduce((t,_,w)=>t+wd(w),0);$("pct").textContent=Math.round(n/60*100)+"%";$("count").textContent=n+" من 60 جلسة";
+["pl","pr"].forEach((id,s)=>$(id).innerHTML=[0,1,2,3,4,5].map(i=>{const w=s?11-i:i;return `<button class="pin ${wd(w)==5?"done":""} ${w==cur?"sel":""}" data-w="${w}" aria-label="الأسبوع ${w+1}"><b>${w+1}</b><i></i></button>`}).join(""))}
+function draw(){pins();document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==tab));
+const [t,p,src]=L[cfg.lvl][cur];
+$("view").innerHTML=tab=="week"?`<div class="head"><button data-w="${cur-1}" ${cur?"":"disabled"}>السابق</button><div><h2>الأسبوع ${cur+1}</h2><p>${dt(cur,0)} – ${dt(cur,4)}</p></div><button data-w="${cur+1}" ${cur<11?"":"disabled"}>التالي</button></div>
+<h2 style="margin-top:16px">${t}</h2><div class="proj">مشروع الأسبوع: ${p}</div><div class="go"><button data-go="proj">ابدأ المشروع</button><button data-go="test">اختبار الأسبوع</button></div>
+<ul class="ses">${S.map((s,d)=>`<li><label><input type="checkbox" data-k="${key(cur,d)}" ${done[key(cur,d)]?"checked":""}><span>${dn(cur,d)}، ${dt(cur,d)}<small>${s[1]}</small></span></label></li>`).join("")}</ul>
+<p class="note">كل جلسة: نص ساعة فيديو أو قراءة، وساعة كود بإيدك. آخر يومين في أسبوعك أجازة أو تعويض.</p>
+<h2 style="margin-top:18px">مصادر الأسبوع</h2><ul class="src">${src.map(link).join("")}</ul>${src.map(video).join("")}${HOW}`
+:tab=="proj"?projects():tab=="test"?quiz():tab=="plan"?`<ul class="all">${L[cfg.lvl].map((w,i)=>`<li><button data-w="${i}"><b>${i+1}</b><span>${w[0]}<small>${dt(i,0)} · ${w[1]}</small></span><small>${wd(i)}/5</small></button></li>`).join("")}</ul>
+<p class="note">رمضان متوقع يبدأ حوالي 8 فبراير (حسب الرؤية). وقتها انقل الميعاد لبعد التراويح أو قلّل الجلسة.</p>`
+:`<ul class="src">${Object.keys(U).map(link).join("")}</ul>${HOW}<p class="note">روابط Amr Ali و Embedded C AVR و Pointers والكتاب مأخوذة من قوائم منشورة ولسه ما اتجربتش.</p>`}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go)return open_(b.dataset.go);if(b.dataset.test){const g=+b.dataset.test;cfg.lvl=g<12?0:1;cur=g%12;put("emb-cfg",cfg);$("lvl").value=cfg.lvl;return open_("test")}if(b.dataset.t)tab=b.dataset.t;else if(b.dataset.w){cur=+b.dataset.w;tab="week"}else return;draw()});
+document.addEventListener("change",e=>{if(e.target.dataset.p){pd[e.target.dataset.p]=e.target.checked;put("emb-proj",pd);return}const k=e.target.dataset.k;if(!k)return;done[k]=e.target.checked;put("emb-done",done);draw();document.querySelector(`[data-k="${k}"]`).focus()});
+for(const id of["start","time","lvl"])$(id).addEventListener("change",e=>{if(!e.target.value)return;cfg[id]=id=="lvl"?+e.target.value:e.target.value;put("emb-cfg",cfg);sync();draw()});
+sync();draw();
+</script>
+</body>
+</html>
